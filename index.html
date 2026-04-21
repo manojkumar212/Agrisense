@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense AI — Smart Farming Assistant</title>
+  <meta name="description" content="AI-powered smart farming assistant for Indian farmers. Crop diagnosis, weather advisory, and multilingual support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-particles" id="bgParticles"></div>
+
+<!-- App Shell -->
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🌾</div>
+      <div class="logo-text">
+        <span class="logo-title">AgriSense</span>
+        <span class="logo-sub">AI Farming Assistant</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-tab="diagnose" id="nav-diagnose">
+        <span class="nav-icon">🔬</span><span class="nav-label">Crop Diagnosis</span>
+      </button>
+      <button class="nav-item" data-tab="advisory" id="nav-advisory">
+        <span class="nav-icon">🌦️</span><span class="nav-label">Smart Advisory</span>
+      </button>
+      <button class="nav-item" data-tab="chat" id="nav-chat">
+        <span class="nav-icon">💬</span><span class="nav-label">AI Assistant</span>
+      </button>
+      <button class="nav-item" data-tab="decisions" id="nav-decisions">
+        <span class="nav-icon">📊</span><span class="nav-label">Decisions</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="lang-switcher" style="padding: 10px;">
+        <span class="lang-label" style="color: #cbd5e1; font-size: 0.85rem; margin-bottom: 5px; display: block;">Language:</span>
+        <select id="langSelect" class="lang-select" style="width: 100%; padding: 8px; border-radius: 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; cursor: pointer; outline: none;">
+          <option value="en" style="color: black;">English</option>
+          <option value="hi" style="color: black;">हिन्दी</option>
+          <option value="te" style="color: black;">తెలుగు</option>
+          <option value="ta" style="color: black;">தமிழ்</option>
+          <option value="kn" style="color: black;">ಕನ್ನಡ</option>
+          <option value="ml" style="color: black;">മലയാളം</option>
+          <option value="mr" style="color: black;">मराठी</option>
+          <option value="pa" style="color: black;">ਪੰਜਾਬੀ</option>
+        </select>
+      </div>
+      <div class="sidebar-version">v2.0 · Powered by AI</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <button onclick="speakText('Test voice engine active')" style="background:var(--accent-glow); border:1px solid var(--border); color:var(--accent); padding:0.4rem 0.8rem; border-radius:20px; font-size:0.8rem; cursor:pointer; margin-right:5px;">🔊 Test Voice</button>
+        <div class="weather-mini" id="weatherMini">
+          <span id="weatherIcon">⛅</span>
+          <span id="weatherTemp">--°C</span>
+          <span id="weatherCity">Locating...</span>
+        </div>
+        <div class="alert-badge" id="alertBadge">
+          <span>⚠️</span><span id="alertCount">3</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tab: Dashboard -->
+    <section class="tab-section active" id="tab-dashboard">
+      <div class="section-header">
+        <h1 id="dash-title">Good Day, Farmer! 🌾</h1>
+        <p id="dash-subtitle">Here's your farm status for today</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <div class="stat-icon">💧</div>
+          <div class="stat-info">
+            <div class="stat-value" id="irrigationStatus">Good</div>
+            <div class="stat-label" id="stat-irrigation">Irrigation</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🌡️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="tempStat">--°</div>
+            <div class="stat-label" id="stat-temp">Temperature</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="dashboard-grid">
+
+        <!-- Weather Card -->
+        <div class="card weather-card" id="weatherCard">
+          <div class="card-header">
+            <h3>🌦️ <span id="wc-title">Weather Update</span></h3>
+            <span class="card-badge" id="weatherLocation">India</span>
+          </div>
+          <div class="weather-main">
+            <div class="weather-big-icon" id="weatherBigIcon">⛅</div>
+            <div class="weather-details">
+              <div class="weather-temp" id="weatherTempBig">--°C</div>
+              <div class="weather-desc" id="weatherDesc">Fetching weather...</div>
+              <div class="weather-meta">
+                <span>💧 <span id="humidityVal">--%</span></span>
+                <span>💨 <span id="windVal">-- km/h</span></span>
+                <span>🌧️ <span id="rainChance">--%</span> rain</span>
+              </div>
+            </div>
+          </div>
+          <div class="weather-forecast" id="weatherForecast"></div>
+        </div>
+
+        <!-- Decision Panel -->
+        <div class="card decisions-card">
+          <div class="card-header">
+            <h3>👉 <span id="dc-title">Today's Actions</span></h3>
+            <span class="card-badge urgent">Urgent</span>
+          </div>
+          <div class="decisions-list" id="dashDecisionList"></div>
+        </div>
+
+        <!-- Alert Ticker -->
+        <div class="card alerts-card">
+          <div class="card-header">
+            <h3>🔔 <span id="ac-title">Crop Alerts</span></h3>
+          </div>
+          <div class="alerts-list" id="alertsList"></div>
+        </div>
+
+        <!-- Quick Diagnose -->
+        <div class="card quick-diagnose-card">
+          <div class="card-header">
+            <h3>📷 <span id="qd-title">Quick Diagnosis</span></h3>
+          </div>
+          <div class="quick-upload-zone" id="quickUploadZone">
+            <div class="upload-icon">📸</div>
+            <p id="qd-prompt">Upload a crop photo for instant diagnosis</p>
+            <button class="btn-primary" id="quickDiagnoseBtn">Diagnose Now</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Tab: Diagnose -->
+    <section class="tab-section" id="tab-diagnose">
+      <div class="section-header">
+        <h1 id="diag-title">🔬 Crop Diagnosis</h1>
+        <p id="diag-subtitle">Upload a photo of your crop to detect disease</p>
+      </div>
+      <div class="diagnose-layout">
+        <div class="card upload-card">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="cropImageInput" accept="image/*" hidden />
+            <div class="upload-placeholder" id="uploadPlaceholder">
+              <div class="upload-big-icon">📷</div>
+              <h3 id="up-head">Drop your crop photo here</h3>
+              <p id="up-sub">or click to browse · JPG, PNG, WEBP</p>
+              <button class="btn-primary" id="browseBtn">📂 Choose Photo</button>
+            </div>
+            <img id="previewImg" class="preview-image hidden" alt="Crop preview" />
+          </div>
+
+          <div class="crop-selector">
+            <label id="cs-label">Select Crop Type:</label>
+            <div class="crop-chips" id="cropChips">
+              <button class="chip active" data-crop="rice">🌾 Rice</button>
+              <button class="chip" data-crop="wheat">🌿 Wheat</button>
+              <button class="chip" data-crop="cotton">🪴 Cotton</button>
+              <button class="chip" data-crop="tomato">🍅 Tomato</button>
+              <button class="chip" data-crop="maize">🌽 Maize</button>
+              <button class="chip" data-crop="groundnut">🥜 Groundnut</button>
+              <button class="chip" data-crop="chilli">🌶️ Chilli</button>
+              <button class="chip" data-crop="sugarcane">🍬 Sugarcane</button>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-analyze" id="analyzeBtn" disabled>
+            🔬 Analyze Crop
+          </button>
+        </div>
+
+        <!-- Results -->
+        <div class="card result-card" id="resultCard">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="result-placeholder-icon">🌱</div>
+            <p id="rp-text">Upload a photo to see diagnosis results</p>
+          </div>
+          <div class="result-content hidden" id="resultContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Advisory -->
+    <section class="tab-section" id="tab-advisory">
+      <div class="section-header">
+        <h1 id="adv-title">🌦️ Smart Advisory</h1>
+        <p id="adv-subtitle">Weather-based recommendations for your farm</p>
+      </div>
+      <div class="advisory-grid" id="advisoryGrid"></div>
+    </section>
+
+    <!-- Tab: Chat -->
+    <section class="tab-section" id="tab-chat">
+      <div class="section-header">
+        <h1 id="chat-title">💬 AI Farming Assistant</h1>
+        <p id="chat-subtitle">Ask anything about your crops in your language</p>
+      </div>
+      <div class="chat-layout">
+        <div class="chat-window">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg bot">
+              <div class="msg-avatar">🌾</div>
+              <div class="msg-bubble" id="welcomeMsg">
+                Namaste! I am AgriSense AI. Ask me anything about your crops, soil, weather, or farming. I understand Telugu, Hindi, and English!
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <button class="voice-btn" id="voiceBtn" title="Voice Input">🎤</button>
+            <input type="text" class="chat-input" id="chatInput" placeholder="Type your farming question..." />
+            <button class="send-btn" id="sendBtn">➤</button>
+          </div>
+          <div class="voice-status hidden" id="voiceStatus">
+            <div class="voice-wave">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span id="voiceStatusText">Listening...</span>
+          </div>
+        </div>
+        <div class="chat-sidebar">
+          <div class="card">
+            <h4 id="qs-title">💡 Quick Questions</h4>
+            <div class="quick-questions" id="quickQuestions"></div>
+          </div>
+          <div class="card" style="margin-top:1rem">
+            <h4 id="lang-info-title">🌍 Language Support</h4>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem" id="lang-info-text">Type in Telugu, Hindi, or English. I understand all three!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab: Decisions -->
+    <section class="tab-section" id="tab-decisions">
+      <div class="section-header">
+        <h1 id="dec-title">📊 Decision Support System</h1>
+        <p id="dec-subtitle">Actionable recommendations for your farm right now</p>
+      </div>
+      <div class="decisions-full" id="decisionsGrid"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Diagnosis Loading Overlay -->
+<div class="overlay hidden" id="loadingOverlay">
+  <div class="loader-box">
+    <div class="loader-ring"></div>
+    <p id="loader-text">Analyzing your crop...</p>
+    <div class="loader-steps" id="loaderSteps"></div>
+  </div>
+</div>
+
+  <script src="js/translations.js"></script>
+  <script src="js/knowledge.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/diagnosis.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/decisionEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

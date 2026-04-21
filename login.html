@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - AgriSense AI</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .auth-logo {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+    .auth-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .auth-subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    .auth-input {
+      width: 100%;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .auth-input:focus {
+      border-color: var(--accent);
+    }
+    .auth-error {
+      color: var(--red);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      min-height: 1.2rem;
+    }
+    .btn-full {
+      width: 100%;
+      margin-bottom: 0.75rem;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 0.6rem 1.4rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: var(--accent);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .back-link:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">🌾</div>
+      <h1 class="auth-title">AgriSense AI</h1>
+      <p class="auth-subtitle">Login to save your farm profile and get day-wise actionable insights.</p>
+      
+      <div id="authError" class="auth-error"></div>
+      
+      <input type="email" id="authEmail" class="auth-input" placeholder="Email Address" required />
+      <input type="password" id="authPassword" class="auth-input" placeholder="Password" required />
+      
+      <button id="loginBtn" class="btn-primary btn-full">Login</button>
+      <button id="registerBtn" class="btn-secondary">Create Account</button>
+      
+      <a href="index.html" class="back-link">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script>
+    // Create animated background particles
+    const bg = document.getElementById('bgParticles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.style.position = 'absolute';
+      p.style.width = Math.random() * 6 + 2 + 'px';
+      p.style.height = p.style.width;
+      p.style.background = 'rgba(74, 222, 128, 0.4)';
+      p.style.borderRadius = '50%';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.top = Math.random() * 100 + 'vh';
+      p.style.animation = `float ${Math.random() * 10 + 10}s linear infinite`;
+      p.style.opacity = Math.random();
+      bg.appendChild(p);
+    }
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes float { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-100px) translateX(20px); } 100% { transform: translateY(0) translateX(0); } }`;
+    document.head.appendChild(style);
+
+    // Setup Auth handlers
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('authEmail').value;
+      const pass = document.getElementById('authPassword').value;
+      const errorEl = document.getElementById('authError');
+      
+      if(!email || !pass) { errorEl.textContent = "Please enter email and password."; return; }
+      
+      if (!window.supabase) {
+        errorEl.textContent = "Supabase SDK not loaded.";
+        return;
+      }
+
+      errorEl.textContent = "Logging in...";
+      const { data, error } = await window.signInUser(email, pass);
+      
+      if (error) {
+        errorEl.textContent = error.message;
+      } else {
+        errorEl.style.color = "var(--accent)";
+        errorEl.textContent = "Login successful! Redirecting...";
+        setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+      }
+    });
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const email = document.getElementById('authEmail').value;
+      const pass = document.getElementById('authPassword').value;
+      const errorEl = document.getElementById('authError');
+      
+      if(!email || !pass) { errorEl.textContent = "Please enter email and password."; return; }
+      
+      if (!window.supabase) {
+        errorEl.textContent = "Supabase SDK not loaded.";
+        return;
+      }
+
+      errorEl.textContent = "Creating account...";
+      const { data, error } = await window.signUpUser(email, pass);
+      
+      if (error) {
+        errorEl.textContent = error.message;
+      } else {
+        errorEl.style.color = "var(--accent)";
+        errorEl.textContent = "Account created! Redirecting...";
+        setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+      }
+    });
+
+    // Check if already logged in
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.supabase) {
+        try {
+          const { session } = await window.getCurrentSession();
+          if (session) {
+            window.location.href = 'index.html';
+          }
+        } catch(e) {}
+      }
+    });
+  </script>
+</body>
+</html>
